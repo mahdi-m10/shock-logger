@@ -1,0 +1,11 @@
+# 1 ms tick so vTaskDelay and timeouts behave at millisecond level
+CONFIG_FREERTOS_HZ=1000
+
+# Run-time stats for vTaskGetRunTimeStats() (needed for timing evidence)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
+
+# The console and the host protocol share UART0 (USB serial), so keep
+# ESP log output off. Only JSON lines should leave the board.
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
