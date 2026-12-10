@@ -7,7 +7,6 @@
 #include "shared.h"
 #include "pins.h"
 #include "sensor.h"
-#include "ringbuf.h"
 #include "esp_timer.h"
 #include "driver/gpio.h"
 #include "driver/gptimer.h"
@@ -20,6 +19,8 @@ volatile uint32_t g_sample_drops;      // samples lost because sampleQ was full
 volatile uint32_t g_i2c_errors;        // failed sensor reads
 volatile uint32_t g_period_min_us = UINT32_MAX;
 volatile uint32_t g_period_max_us;
+volatile uint32_t g_wake_max_us;       // longest delay from timer tick to task start
+volatile uint32_t g_work_max_us;       // longest time to read and queue one sample
 
 static TaskHandle_t sampling_handle;
 static volatile int64_t isr_time_us;   // when the last tick fired
@@ -73,8 +74,10 @@ static void debug_task(void *arg)
 {
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(2000));
-        printf("period min %u max %u us, overruns %u, drops %u, i2c errors %u\n",
+        printf("period min %u max %u us, wake max %u us, work max %u us, "
+               "overruns %u, drops %u, i2c errors %u\n",
                (unsigned)g_period_min_us, (unsigned)g_period_max_us,
+               (unsigned)g_wake_max_us, (unsigned)g_work_max_us,
                (unsigned)g_sample_overruns, (unsigned)g_sample_drops,
                (unsigned)g_i2c_errors);
     }
@@ -105,7 +108,10 @@ void sampling_task(void *arg)
         uint32_t ticks = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (ticks > 1) g_sample_overruns += ticks - 1;
 
+        int64_t woke_us = esp_timer_get_time();
         int64_t tick_us = isr_time_us;
+        uint32_t wake = (uint32_t)(woke_us - tick_us);   // tick to task start
+        if (wake > g_wake_max_us) g_wake_max_us = wake;
         if (last_tick_us != 0) {
             uint32_t period = (uint32_t)(tick_us - last_tick_us);
             if (period < g_period_min_us) g_period_min_us = period;
@@ -122,8 +128,10 @@ void sampling_task(void *arg)
         }
         if (discard_next) { discard_next = false; continue; }
 
-        ringbuf_push(&s);
         if (xQueueSend(sampleQ, &s, 0) != pdTRUE)  // never block: a full queue drops
             g_sample_drops++;
+
+        uint32_t work = (uint32_t)(esp_timer_get_time() - woke_us);   // read plus queue
+        if (work > g_work_max_us) g_work_max_us = work;
     }
 }

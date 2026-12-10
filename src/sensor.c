@@ -12,9 +12,9 @@
 #define REG_PWR_MGMT_1  0x6B   // wake from sleep
 #define REG_WHO_AM_I    0x75   // reads back 0x68
 
-#define ACCEL_RANGE_8G  0x10   // 4096 counts per g
+#define ACCEL_RANGE_8G  0x18   // 4096 counts per g
 #define DLPF_94HZ       0x02   // accel bandwidth about 94 Hz (tune if knocks look flat)
-#define COUNTS_PER_G    4096
+#define COUNTS_PER_G    2048
 #define I2C_TIMEOUT_MS  10     // short on purpose: a hang must not eat the 5 ms period
 
 #define CAL_SAMPLES     200    // 200 samples at 5 ms = 1 s

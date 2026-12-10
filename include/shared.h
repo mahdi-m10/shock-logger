@@ -46,7 +46,7 @@ typedef struct {
 typedef enum { CMD_ARM = 0, CMD_RESET, CMD_SET, CMD_STATUS } cmd_kind_t;
 
 typedef enum {
-    PARAM_FREEFALL_MG = 0,   // default 300
+    PARAM_FREEFALL_MG = 0,   // default 500
     PARAM_IMPACT_MG,         // default 2500
     PARAM_TILT_DEG,          // default 45
     PARAM_COUNT
@@ -82,6 +82,8 @@ extern volatile uint32_t g_sample_drops;     // samples lost because sampleQ was
 extern volatile uint32_t g_i2c_errors;       // failed sensor reads
 extern volatile uint32_t g_period_min_us;    // shortest gap between ticks
 extern volatile uint32_t g_period_max_us;    // longest gap between ticks
+extern volatile uint32_t g_wake_max_us;      // longest delay from tick to task start
+extern volatile uint32_t g_work_max_us;      // longest time to read and queue one sample
 
 // ---- Queues (created in main.c) ----------------------------------------
 extern QueueHandle_t sampleQ;   // sampling  -> detection, sample_t
