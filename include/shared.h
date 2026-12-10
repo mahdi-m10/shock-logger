@@ -76,6 +76,13 @@ typedef struct {
 extern uint16_t      g_window[WINDOW_SAMPLES];
 extern volatile bool g_window_busy;
 
+// Timing evidence counters, written by the sampling task
+extern volatile uint32_t g_sample_overruns;  // 200 Hz ticks that arrived while still busy
+extern volatile uint32_t g_sample_drops;     // samples lost because sampleQ was full
+extern volatile uint32_t g_i2c_errors;       // failed sensor reads
+extern volatile uint32_t g_period_min_us;    // shortest gap between ticks
+extern volatile uint32_t g_period_max_us;    // longest gap between ticks
+
 // ---- Queues (created in main.c) ----------------------------------------
 extern QueueHandle_t sampleQ;   // sampling  -> detection, sample_t
 extern QueueHandle_t eventQ;    // detection -> output,    event_t
