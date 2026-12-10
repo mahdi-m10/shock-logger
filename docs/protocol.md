@@ -1,8 +1,14 @@
 # Host protocol (draft v1)
 
-JSON, one message per line (`\n`), UART0 at 115200 baud. Agree changes here
-before changing either side. The laptop ignores any line that does not start
-with `{`.
+JSON, one message per line, UART0 at 115200 baud. Agree changes here
+before changing either side.
+
+- The board ends lines with `\r\n`, like `printf`, so serial terminals show
+  one message per line. Both sides accept `\n` or `\r\n`.
+- Debug `printf` output shares UART0. It can appear between messages but
+  never inside one: the host task writes each message in a single call.
+- Both sides read a line from its first `{` and ignore lines without one
+  (boot messages, debug text, noise left over from before a connection).
 
 ## Board to laptop
 
