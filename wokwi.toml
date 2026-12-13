@@ -1,0 +1,9 @@
+# Wokwi simulator (VS Code: F1 -> "Wokwi: Start Simulator").
+# Build first with `pio run`: tools/merge_bin.py writes the merged image.
+[wokwi]
+version = 1
+firmware = '.pio/build/firebeetle32/firmware.merged.bin'
+elf = '.pio/build/firebeetle32/firmware.elf'
+# Exposes the board's serial port over TCP, so the laptop app can open
+# rfc2217://localhost:4000 instead of a USB port.
+rfc2217ServerPort = 4000
