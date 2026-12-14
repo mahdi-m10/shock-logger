@@ -48,8 +48,34 @@ static configRUN_TIME_COUNTER_TYPE prev_run(UBaseType_t num)
     return 0;                                   // a new task: it ran only since it started
 }
 
+// Copies the sampling counters, then starts new min/max figures, so each
+// report shows the period, wake and work extremes of its own 5 s only. Done
+// before uxTaskGetSystemState(), which blocks interrupts while it walks the
+// task list: if that delays a tick, the delay shows in the next report.
+// Overruns, drops and I2C errors stay counts since boot.
+static void take_timing(void)
+{
+    uint32_t min = g_period_min_us;
+    snap.period_min_us = (min == UINT32_MAX) ? 0 : min;   // 0: no ticks measured
+    snap.period_max_us = g_period_max_us;
+    snap.wake_max_us   = g_wake_max_us;
+    snap.work_max_us   = g_work_max_us;
+    g_period_min_us = UINT32_MAX;
+    g_period_max_us = 0;
+    g_wake_max_us   = 0;
+    g_work_max_us   = 0;
+    // A sample in between may update a figure just before it is reset; at
+    // worst one sample is left out of one report.
+
+    snap.overruns   = g_sample_overruns;
+    snap.drops      = g_sample_drops;
+    snap.i2c_errors = g_i2c_errors;
+}
+
 static void take_snapshot(void)
 {
+    take_timing();
+
     configRUN_TIME_COUNTER_TYPE total;
     UBaseType_t n = uxTaskGetSystemState(sys, STATS_MAX_TASKS, &total);   // 0 if sys is too small
 
@@ -73,14 +99,7 @@ static void take_snapshot(void)
     }
     n_prev = n;
 
-    snap.overload      = overload;
-    snap.period_min_us = g_period_min_us;
-    snap.period_max_us = g_period_max_us;
-    snap.wake_max_us   = g_wake_max_us;
-    snap.work_max_us   = g_work_max_us;
-    snap.overruns      = g_sample_overruns;
-    snap.drops         = g_sample_drops;
-    snap.i2c_errors    = g_i2c_errors;
+    snap.overload = overload;
 }
 
 // ---- Overload test ---------------------------------------------------------
