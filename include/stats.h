@@ -26,7 +26,8 @@ struct stats {
     size_t      n_tasks;
     task_stat_t task[STATS_MAX_TASKS];
 
-    // Sampling timing counters (shared.h), copied at the same moment
+    // Sampling timing (shared.h): period, wake and work extremes since the
+    // last report; overruns, drops and I2C errors since boot
     uint32_t period_min_us, period_max_us, wake_max_us, work_max_us;
     uint32_t overruns, drops, i2c_errors;
 };

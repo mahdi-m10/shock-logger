@@ -35,7 +35,9 @@ before changing either side.
     last `period_ms`, in percent (the ESP32 has two cores, so all tasks add
     up to about 200). `stack_free` is the least free stack it has had since
     it started, in bytes
-  - `sampling`: the sampling task's timing counters (`shared.h`)
+  - `sampling`: the sampling task's timing figures (`shared.h`). The
+    period, wake and work figures are the extremes since the last `stats`
+    line; `overruns`, `drops` and `i2c_errors` count since boot
   - `cmds`: commands the host task passed on, rejected, or dropped because
     `cmdQ` was full
 
