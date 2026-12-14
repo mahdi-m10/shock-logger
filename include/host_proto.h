@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "shared.h"
+#include "stats.h"
 
 #define PROTO_LINE_MAX 128   // longest line accepted from the laptop, newline excluded
 
@@ -35,11 +36,25 @@ size_t proto_fmt_window_values(char *buf, size_t size, const uint16_t *v,
                                size_t count, size_t *next);
 size_t proto_fmt_window_tail(char *buf, size_t size);
 
+// Buffer size that holds a whole stats line: up to 64 bytes per task plus
+// the rest (under 400 bytes). A test checks that the worst case fits.
+#define PROTO_STATS_LINE_MAX (512 + 64 * STATS_MAX_TASKS)
+
+// The stats line. The command counters are the host task's own.
+size_t proto_fmt_stats(char *buf, size_t size, const stats_t *s, uint32_t uptime_ms,
+                       uint32_t cmds_ok, uint32_t cmds_bad, uint32_t cmds_dropped);
+
 // Parses one line from the laptop. Returns true and fills *out if it is a
 // valid command. *name is always set, for the ack: the command's name
 // ("arm", "set", ...) or "?" if no known command was found. Value ranges are
 // not checked here: detection checks them and acks the result.
 bool proto_parse_cmd(const char *line, cmd_t *out, const char **name);
+
+// The overload test command, {"cmd":"overload","value":1} or 0. The host
+// task handles it, not detection. Returns false if the line is not an
+// overload command. Otherwise returns true and sets *valid (value was 0 or
+// 1) and *on.
+bool proto_parse_overload(const char *line, bool *valid, bool *on);
 
 // Collects bytes from the UART into lines. A line longer than
 // PROTO_LINE_MAX is thrown away whole, and the next line starts clean.

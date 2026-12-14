@@ -1,11 +1,12 @@
 // JSON line encoding and decoding for the laptop link. See host_proto.h.
-// The parser only understands the four commands in docs/protocol.md; it is
+// The parser only understands the commands in docs/protocol.md; it is
 // not a general JSON parser, and it never allocates.
 
 #include "host_proto.h"
 
 #include <errno.h>
 #include <inttypes.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -94,6 +95,64 @@ size_t proto_fmt_window_tail(char *buf, size_t size)
     return fit(snprintf(buf, size, "]}\r\n"), size);
 }
 
+// Appends to buf at *len. Once something does not fit, *len stays at 0
+// and the following calls do nothing.
+static void append(char *buf, size_t size, size_t *len, bool *ok, const char *fmt, ...)
+{
+    if (!*ok)
+        return;
+    va_list ap;
+    va_start(ap, fmt);
+    size_t n = fit(vsnprintf(buf + *len, size - *len, fmt, ap), size - *len);
+    va_end(ap);
+    if (n == 0)
+        *ok = false;
+    *len += n;
+}
+
+// Task names come from FreeRTOS: keep them safe inside a JSON string.
+static void json_name(char *dst, const char *src)
+{
+    size_t i = 0;
+    for (; i < STATS_NAME_LEN - 1 && src[i] != '\0'; i++) {
+        char c = src[i];
+        dst[i] = (c == '"' || c == '\\' || (unsigned char)c < 0x20) ? '?' : c;
+    }
+    dst[i] = '\0';
+}
+
+size_t proto_fmt_stats(char *buf, size_t size, const stats_t *s, uint32_t uptime_ms,
+                       uint32_t cmds_ok, uint32_t cmds_bad, uint32_t cmds_dropped)
+{
+    size_t len = 0;
+    bool ok = size > 0;
+
+    append(buf, size, &len, &ok,
+           "{\"type\":\"stats\",\"uptime_ms\":%" PRIu32 ",\"period_ms\":%" PRIu32
+           ",\"overload\":%s,\"tasks\":[",
+           uptime_ms, s->period_ms, s->overload ? "true" : "false");
+
+    size_t n = s->n_tasks < STATS_MAX_TASKS ? s->n_tasks : STATS_MAX_TASKS;
+    for (size_t i = 0; i < n; i++) {
+        const task_stat_t *t = &s->task[i];
+        char name[STATS_NAME_LEN];
+        json_name(name, t->name);
+        append(buf, size, &len, &ok,
+               "%s{\"name\":\"%s\",\"cpu\":%u.%u,\"stack_free\":%" PRIu32 "}",
+               i ? "," : "", name, t->cpu_permille / 10u, t->cpu_permille % 10u, t->stack_free);
+    }
+
+    append(buf, size, &len, &ok,
+           "],\"sampling\":{\"period_min_us\":%" PRIu32 ",\"period_max_us\":%" PRIu32
+           ",\"wake_max_us\":%" PRIu32 ",\"work_max_us\":%" PRIu32 ",\"overruns\":%" PRIu32
+           ",\"drops\":%" PRIu32 ",\"i2c_errors\":%" PRIu32 "}"
+           ",\"cmds\":{\"ok\":%" PRIu32 ",\"bad\":%" PRIu32 ",\"dropped\":%" PRIu32 "}}\r\n",
+           s->period_min_us, s->period_max_us, s->wake_max_us, s->work_max_us,
+           s->overruns, s->drops, s->i2c_errors, cmds_ok, cmds_bad, cmds_dropped);
+
+    return ok ? len : 0;
+}
+
 // ---- Laptop to board -----------------------------------------------------
 
 // Finds "key": in the line and returns a pointer to its value, or NULL.
@@ -175,6 +234,20 @@ bool proto_parse_cmd(const char *line, cmd_t *out, const char **name)
         c.param = (param_id_t)p;
     }
     *out = c;
+    return true;
+}
+
+bool proto_parse_overload(const char *line, bool *valid, bool *on)
+{
+    static const char *const overload_name[] = { "overload" };
+
+    line = strchr(line, '{');
+    if (line == NULL || match_name(find_value(line, "cmd"), overload_name, 1) < 0)
+        return false;
+
+    int32_t v;
+    *valid = parse_int(find_value(line, "value"), &v) && (v == 0 || v == 1);
+    *on = *valid && v == 1;
     return true;
 }
 
