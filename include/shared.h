@@ -59,7 +59,9 @@ typedef struct {
 } cmd_t;
 
 // detection -> host (hostTxQ)
-typedef enum { HM_STATUS = 0, HM_EVENT, HM_WINDOW, HM_ACK } hostmsg_kind_t;
+typedef enum { HM_STATUS = 0, HM_EVENT, HM_WINDOW, HM_ACK, HM_STATS } hostmsg_kind_t;
+
+typedef struct stats stats_t;   // run-time stats snapshot, defined in stats.h
 
 typedef struct {
     hostmsg_kind_t kind;
@@ -68,6 +70,7 @@ typedef struct {
     const uint16_t *window;  // HM_WINDOW: WINDOW_SAMPLES values of total acceleration in mg
     const char     *ack_cmd; // HM_ACK: command name (string literal)
     bool           ack_ok;   // HM_ACK
+    stats_t        *stats;   // HM_STATS: from the stats task; the host task clears stats->busy
 } hostmsg_t;
 
 // The window buffer is static and owned by detection. Detection sets

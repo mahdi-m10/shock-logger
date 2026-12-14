@@ -17,6 +17,11 @@ before changing either side.
 {"type":"event","kind":"drop","t_ms":123456,"peak_mg":4100}
 {"type":"window","t_ms":123456,"rate_hz":200,"pre":200,"post":200,"mg":[1002,998,...]}
 {"type":"ack","cmd":"set","ok":true}
+{"type":"stats","uptime_ms":123456,"period_ms":5000,"overload":false,
+ "tasks":[{"name":"sampling","cpu":3.2,"stack_free":1840},...],
+ "sampling":{"period_min_us":4999,"period_max_us":5019,"wake_max_us":37,"work_max_us":1250,
+             "overruns":0,"drops":0,"i2c_errors":0},
+ "cmds":{"ok":3,"bad":1,"dropped":0}}
 ```
 
 - `state`: calibrating, armed, capturing, reported, fault
@@ -25,6 +30,14 @@ before changing either side.
 - `status` every second and in reply to a `status` command
 - `window` after the event, once the 400 samples are captured
 - every command gets an `ack`, with `ok` false if it was invalid
+- `stats` every 5 s, on one line (wrapped above to fit):
+  - `tasks`: every FreeRTOS task. `cpu` is its share of one core over the
+    last `period_ms`, in percent (the ESP32 has two cores, so all tasks add
+    up to about 200). `stack_free` is the least free stack it has had since
+    it started, in bytes
+  - `sampling`: the sampling task's timing counters (`shared.h`)
+  - `cmds`: commands the host task passed on, rejected, or dropped because
+    `cmdQ` was full
 
 ## Laptop to board
 
@@ -33,9 +46,13 @@ before changing either side.
 {"cmd":"reset"}
 {"cmd":"set","param":"impact_mg","value":2500}
 {"cmd":"status"}
+{"cmd":"overload","value":1}
 ```
 
 `param`: `freefall_mg`, `impact_mg`, `tilt_deg`.
+
+`overload` starts (`value` 1) or stops (0) the overload test: busy tasks
+at priority 1 on both cores. The host task handles it, not detection.
 
 ## Rules
 

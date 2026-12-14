@@ -15,6 +15,7 @@
 
 #include "shared.h"
 #include "host_proto.h"
+#include "stats.h"
 
 #include "driver/uart.h"
 #include "driver/uart_vfs.h"
@@ -26,12 +27,15 @@
 #define TX_BUF_SIZE  4096    // bigger than one window line (~2.5 KB), so writes rarely wait
 #define POLL_MS      20      // how often to check for commands when nothing is queued
 
+#define LONG_LINE_MAX (PROTO_WINDOW_LINE_MAX > PROTO_STATS_LINE_MAX ? \
+                       PROTO_WINDOW_LINE_MAX : PROTO_STATS_LINE_MAX)
+
 static char      out[256];          // one formatted line
-static char      window_line[PROTO_WINDOW_LINE_MAX];   // a whole window line (~2.5 KB)
+static char      long_line[LONG_LINE_MAX];   // a whole window (~2.5 KB) or stats line
 static linebuf_t rx;                // command line being received
 static uint32_t  last_event_t_ms;   // a window always follows its event: it reuses this time
 
-// Link health counters, for the stats task and the status report
+// Link health counters, reported in each stats line
 static uint32_t cmds_ok, cmds_bad, cmds_dropped;
 
 static void uart_init(void)
@@ -62,11 +66,11 @@ static void write_out(size_t len)
 // other output can land in the middle of it.
 static void send_window(const uint16_t *w)
 {
-    size_t len = proto_fmt_window_head(window_line, sizeof window_line, last_event_t_ms);
+    size_t len = proto_fmt_window_head(long_line, sizeof long_line, last_event_t_ms);
     size_t next = 0;
 
     while (len > 0 && next < WINDOW_SAMPLES) {
-        size_t n = proto_fmt_window_values(window_line + len, sizeof window_line - len,
+        size_t n = proto_fmt_window_values(long_line + len, sizeof long_line - len,
                                            w, WINDOW_SAMPLES, &next);
         len = (n > 0) ? len + n : 0;    // 0: did not fit, send nothing rather than half a line
     }
@@ -75,11 +79,22 @@ static void send_window(const uint16_t *w)
     g_window_busy = false;
 
     if (len > 0) {
-        size_t n = proto_fmt_window_tail(window_line + len, sizeof window_line - len);
+        size_t n = proto_fmt_window_tail(long_line + len, sizeof long_line - len);
         len = (n > 0) ? len + n : 0;
     }
     if (len > 0)
-        uart_write_bytes(HOST_UART, window_line, len);
+        uart_write_bytes(HOST_UART, long_line, len);
+}
+
+// Stats from the stats task, with this task's own command counters added.
+static void send_stats(stats_t *s)
+{
+    size_t len = proto_fmt_stats(long_line, sizeof long_line, s,
+                                 (uint32_t)(esp_timer_get_time() / 1000),
+                                 cmds_ok, cmds_bad, cmds_dropped);
+    s->busy = false;                    // copied out: the stats task may refill it
+    if (len > 0)
+        uart_write_bytes(HOST_UART, long_line, len);
 }
 
 static void handle_msg(const hostmsg_t *m)
@@ -102,6 +117,10 @@ static void handle_msg(const hostmsg_t *m)
     case HM_ACK:
         write_out(proto_fmt_ack(out, sizeof out, m->ack_cmd ? m->ack_cmd : "?", m->ack_ok));
         break;
+    case HM_STATS:
+        if (m->stats != NULL)
+            send_stats(m->stats);
+        break;
     }
 }
 
@@ -111,8 +130,18 @@ static void handle_line(const char *line)
 {
     cmd_t c;
     const char *name;
+    bool valid, on;
 
-    if (!proto_parse_cmd(line, &c, &name)) {
+    if (proto_parse_overload(line, &valid, &on)) {
+        // A test switch for the stats task, not a detection command: acked here
+        if (valid) {
+            cmds_ok++;
+            stats_set_overload(on);
+        } else {
+            cmds_bad++;
+        }
+        write_out(proto_fmt_ack(out, sizeof out, "overload", valid));
+    } else if (!proto_parse_cmd(line, &c, &name)) {
         cmds_bad++;
         write_out(proto_fmt_ack(out, sizeof out, name, false));
     } else if (xQueueSend(cmdQ, &c, 0) != pdTRUE) {
