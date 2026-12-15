@@ -120,6 +120,7 @@ static void trigger(event_type_t type, uint16_t mag)
     pending.t_ms    = now_ms();
     pending.peak_mg = mag;
 
+    pending.t_us = (uint32_t)esp_timer_get_time();
     xQueueSend(eventQ, &pending, 0);             // the alarm must not wait for the 1 s capture
     state = ST_CAPTURING;
 #if DETECTION_DEBUG

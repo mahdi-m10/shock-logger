@@ -20,7 +20,8 @@ before changing either side.
 {"type":"stats","uptime_ms":123456,"period_ms":5000,"overload":false,
  "tasks":[{"name":"sampling","cpu":3.2,"stack_free":1840},...],
  "sampling":{"period_min_us":4999,"period_max_us":5019,"wake_max_us":37,"work_max_us":1250,
-             "overruns":0,"drops":0,"i2c_errors":0},
+             "overruns":0,"drops":0,"i2c_errors":0,
+             "alarm_last_us":85,"alarm_max_us":240},
  "cmds":{"ok":3,"bad":1,"dropped":0}}
 ```
 
@@ -37,7 +38,12 @@ before changing either side.
     it started, in bytes
   - `sampling`: the sampling task's timing figures (`shared.h`). The
     period, wake and work figures are the extremes since the last `stats`
-    line; `overruns`, `drops` and `i2c_errors` count since boot
+    line; `overruns`, `drops` and `i2c_errors` count since boot.
+    `alarm_last_us` and `alarm_max_us` are the delay from detection
+    deciding (the event is queued) to the LED turning on, for the last
+    alarm and the worst one since boot. They stay 0 until the first alarm.
+    The full impact-to-LED time also includes the sampling period (up to
+    5 ms) and the sensor's filter delay
   - `cmds`: commands the host task passed on, rejected, or dropped because
     `cmdQ` was full
 

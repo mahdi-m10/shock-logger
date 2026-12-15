@@ -30,6 +30,10 @@ struct stats {
     // last report; overruns, drops and I2C errors since boot
     uint32_t period_min_us, period_max_us, wake_max_us, work_max_us;
     uint32_t overruns, drops, i2c_errors;
+
+    // Alarm delay (shared.h): detection deciding to the LED turning on.
+    // Both are since boot, so the max is not reset between reports.
+    uint32_t alarm_last_us, alarm_max_us;
 };
 
 // Starts or stops the overload test: busy tasks at low priority on both cores.

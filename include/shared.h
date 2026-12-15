@@ -40,6 +40,7 @@ typedef struct {
     event_type_t type;
     uint32_t     t_ms;             // time since boot
     uint16_t     peak_mg;          // peak total acceleration
+    uint32_t     t_us;             // esp_timer time when detection decided
 } event_t;
 
 // host -> detection (cmdQ). The button ISR also sends CMD_ARM here.
@@ -87,6 +88,7 @@ extern volatile uint32_t g_period_min_us;    // shortest gap between ticks
 extern volatile uint32_t g_period_max_us;    // longest gap between ticks
 extern volatile uint32_t g_wake_max_us;      // longest delay from tick to task start
 extern volatile uint32_t g_work_max_us;      // longest time to read and queue one sample
+extern volatile uint32_t g_alarm_last_us, g_alarm_max_us;  // detection decides -> LED on
 
 // ---- Queues (created in main.c) ----------------------------------------
 extern QueueHandle_t sampleQ;   // sampling  -> detection, sample_t

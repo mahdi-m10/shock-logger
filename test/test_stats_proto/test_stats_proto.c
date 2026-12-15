@@ -18,6 +18,7 @@ static void test_stats_line(void)
         .task = { { "sampling", 32, 1840 }, { "IDLE0", 951, 620 } },
         .period_min_us = 4999, .period_max_us = 5019, .wake_max_us = 37, .work_max_us = 1250,
         .overruns = 1, .drops = 2, .i2c_errors = 3,
+        .alarm_last_us = 85, .alarm_max_us = 240,
     };
     size_t n = proto_fmt_stats(buf, sizeof buf, &s, 123456, 7, 8, 9);
 
@@ -26,7 +27,8 @@ static void test_stats_line(void)
         "{\"name\":\"sampling\",\"cpu\":3.2,\"stack_free\":1840},"
         "{\"name\":\"IDLE0\",\"cpu\":95.1,\"stack_free\":620}],"
         "\"sampling\":{\"period_min_us\":4999,\"period_max_us\":5019,\"wake_max_us\":37,"
-        "\"work_max_us\":1250,\"overruns\":1,\"drops\":2,\"i2c_errors\":3},"
+        "\"work_max_us\":1250,\"overruns\":1,\"drops\":2,\"i2c_errors\":3,"
+        "\"alarm_last_us\":85,\"alarm_max_us\":240},"
         "\"cmds\":{\"ok\":7,\"bad\":8,\"dropped\":9}}\r\n";
     TEST_ASSERT_EQUAL_STRING(want, buf);
     TEST_ASSERT_EQUAL(strlen(want), n);
@@ -44,7 +46,8 @@ static void test_worst_case_stats_fit_the_buffer(void)
     stats_t s = { .period_ms = UINT32_MAX, .n_tasks = STATS_MAX_TASKS,
                   .period_min_us = UINT32_MAX, .period_max_us = UINT32_MAX,
                   .wake_max_us = UINT32_MAX, .work_max_us = UINT32_MAX,
-                  .overruns = UINT32_MAX, .drops = UINT32_MAX, .i2c_errors = UINT32_MAX };
+                  .overruns = UINT32_MAX, .drops = UINT32_MAX, .i2c_errors = UINT32_MAX,
+                  .alarm_last_us = UINT32_MAX, .alarm_max_us = UINT32_MAX };
     for (int i = 0; i < STATS_MAX_TASKS; i++) {
         memset(s.task[i].name, 'x', STATS_NAME_LEN - 1);
         s.task[i].name[STATS_NAME_LEN - 1] = '\0';

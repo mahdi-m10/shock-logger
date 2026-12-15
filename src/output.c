@@ -23,6 +23,9 @@
 
 _Static_assert(PIN_BUTTON < 32, "the button ISR reads GPIO_IN_REG, which holds GPIO 0-31");
 
+volatile uint32_t g_alarm_last_us;   // last delay from detection deciding to the LED turning on
+volatile uint32_t g_alarm_max_us;    // longest such delay
+
 // A pattern is a list of on/off times in ms, starting with on, repeated
 // until ALERT_MS is up. Each event type has its own, so you can tell them
 // apart without the laptop. Each list has an even length, so every repeat
@@ -67,6 +70,11 @@ static bool play(event_t *e)
     TickType_t start = xTaskGetTickCount();
     for (size_t i = 0; xTaskGetTickCount() - start < pdMS_TO_TICKS(ALERT_MS); i++) {
         set_alarm(i % 2 == 0);                   // even steps on, odd steps off
+        if (i == 0) {
+            uint32_t d = (uint32_t)esp_timer_get_time() - e->t_us;
+            g_alarm_last_us = d;
+            if (d > g_alarm_max_us) g_alarm_max_us = d;
+        }
         if (xQueueReceive(eventQ, e, pdMS_TO_TICKS(p.steps[i % p.count])) == pdTRUE)
             return true;
     }

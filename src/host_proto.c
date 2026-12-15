@@ -145,10 +145,11 @@ size_t proto_fmt_stats(char *buf, size_t size, const stats_t *s, uint32_t uptime
     append(buf, size, &len, &ok,
            "],\"sampling\":{\"period_min_us\":%" PRIu32 ",\"period_max_us\":%" PRIu32
            ",\"wake_max_us\":%" PRIu32 ",\"work_max_us\":%" PRIu32 ",\"overruns\":%" PRIu32
-           ",\"drops\":%" PRIu32 ",\"i2c_errors\":%" PRIu32 "}"
+           ",\"drops\":%" PRIu32 ",\"i2c_errors\":%" PRIu32
+           ",\"alarm_last_us\":%" PRIu32 ",\"alarm_max_us\":%" PRIu32 "}"
            ",\"cmds\":{\"ok\":%" PRIu32 ",\"bad\":%" PRIu32 ",\"dropped\":%" PRIu32 "}}\r\n",
            s->period_min_us, s->period_max_us, s->wake_max_us, s->work_max_us,
-           s->overruns, s->drops, s->i2c_errors, cmds_ok, cmds_bad, cmds_dropped);
+           s->overruns, s->drops, s->i2c_errors, s->alarm_last_us, s->alarm_max_us, cmds_ok, cmds_bad, cmds_dropped);
 
     return ok ? len : 0;
 }
