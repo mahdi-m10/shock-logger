@@ -1,4 +1,4 @@
-// MPU-6050 driver: I2C setup, wake, +/-8 g range, low-pass filter,
+// MPU-6050 driver: I2C setup, wake, +/-16 g range, low-pass filter,
 // startup offset calibration, one-sample read in milli-g, and recovery.
 #include "sensor.h"
 #include "pins.h"
@@ -12,7 +12,7 @@
 #define REG_PWR_MGMT_1  0x6B   // wake from sleep
 #define REG_WHO_AM_I    0x75   // reads back 0x68
 
-#define ACCEL_RANGE_8G  0x18   // 4096 counts per g
+#define ACCEL_RANGE_16G 0x18   // 2048 counts per g
 #define DLPF_94HZ       0x02   // accel bandwidth about 94 Hz (tune if knocks look flat)
 #define COUNTS_PER_G    2048
 #define I2C_TIMEOUT_MS  10     // short on purpose: a hang must not eat the 5 ms period
@@ -41,7 +41,7 @@ static esp_err_t configure(void)
     if ((e = write_reg(REG_PWR_MGMT_1, 0x01)) != ESP_OK) return e;  // wake, gyro-X clock
     vTaskDelay(pdMS_TO_TICKS(20));
     if ((e = write_reg(REG_DLPF, DLPF_94HZ)) != ESP_OK) return e;
-    return write_reg(REG_ACCEL_CFG, ACCEL_RANGE_8G);
+    return write_reg(REG_ACCEL_CFG, ACCEL_RANGE_16G);
 }
 
 esp_err_t sensor_init(void)

@@ -23,7 +23,7 @@
 #define PRIO_STATS     1
 
 // ---- Data types ---------------------------------------------------------
-// One accelerometer sample, offset removed, in milli-g (+/-8 g fits int16).
+// One accelerometer sample, offset removed, in milli-g (+/-16 g fits int16).
 typedef struct {
     int16_t  ax_mg, ay_mg, az_mg;
     uint32_t t_us;                 // esp_timer_get_time() when read

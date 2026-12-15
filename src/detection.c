@@ -1,6 +1,6 @@
 // Detection task: state machine, window capture and classification.
 //
-// Drop:  an impact preceded by free fall: at least 40 ms of total acceleration
+// Drop:  an impact preceded by free fall: at least 25 ms of total acceleration
 //        below 0.5 g within the 300 ms before the impact (they need not be in a row,
 //        because the sensor's filter smooths a short fall).
 // Knock: an impact with no free fall before it.
@@ -19,7 +19,7 @@
 #include "esp_timer.h"
 #include "driver/gpio.h"
 
-#define DETECTION_DEBUG 1   // prints events and re-arms by itself; set to 0 when integrating
+#define DETECTION_DEBUG 0   // prints events and re-arms by itself; set to 0 when integrating
 
 #define MS_TO_SAMPLES(ms)   ((ms) * SAMPLE_RATE_HZ / 1000)
 #define FF_LOOKBACK         MS_TO_SAMPLES(300)   // how far back before the impact to look

@@ -11,7 +11,7 @@
 #include "driver/gpio.h"
 #include "driver/gptimer.h"
 
-#define SAMPLING_DEBUG 1   // set to 0 once the timing looks right
+#define SAMPLING_DEBUG 0   // set to 0 once the timing looks right
 
 // Timing evidence, read by the stats task and the slides
 volatile uint32_t g_sample_overruns;   // ticks that arrived while still busy
