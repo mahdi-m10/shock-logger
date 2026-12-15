@@ -70,6 +70,10 @@ static void take_timing(void)
     snap.overruns   = g_sample_overruns;
     snap.drops      = g_sample_drops;
     snap.i2c_errors = g_i2c_errors;
+
+    // Alarm delay: copied, not reset, so the max stays since boot.
+    snap.alarm_last_us = g_alarm_last_us;
+    snap.alarm_max_us  = g_alarm_max_us;
 }
 
 static void take_snapshot(void)

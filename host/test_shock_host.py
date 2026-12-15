@@ -91,7 +91,8 @@ STATS = {
               {"name": "hog0", "cpu": 90.8, "stack_free": 1500},
               {"name": "IDLE1", "cpu": 4.0, "stack_free": 600}],
     "sampling": {"period_min_us": 4999, "period_max_us": 5019, "wake_max_us": 37,
-                 "work_max_us": 1250, "overruns": 0, "drops": 0, "i2c_errors": 0},
+                 "work_max_us": 1250, "overruns": 0, "drops": 0, "i2c_errors": 0,
+                 "alarm_last_us": 85, "alarm_max_us": 240},
     "cmds": {"ok": 3, "bad": 1, "dropped": 0},
 }
 
@@ -110,6 +111,7 @@ class Stats(unittest.TestCase):
         self.assertIn("overload test ON", text)
         self.assertIn("CPU load 95.0 %", text)
         self.assertIn("overruns 0", text)
+        self.assertIn("alarm decision to LED: last 85 us, max 240 us", text)
 
     def test_incomplete_stats_raise(self):
         # App.handle turns this into "ignored a malformed stats message"

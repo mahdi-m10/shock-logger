@@ -138,6 +138,8 @@ def format_stats(stats):
                  f"wake max {s['wake_max_us']} us, work max {s['work_max_us']} us")
     lines.append(f"  sampling, since boot: overruns {s['overruns']}, drops {s['drops']}, "
                  f"i2c errors {s['i2c_errors']}")
+    lines.append(f"  alarm decision to LED: last {s['alarm_last_us']} us, "
+                 f"max {s['alarm_max_us']} us")
     lines.append(f"  commands: {c['ok']} ok, {c['bad']} bad, {c['dropped']} dropped")
     return "\n".join(lines)
 

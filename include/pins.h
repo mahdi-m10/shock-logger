@@ -7,5 +7,7 @@
 #define PIN_LED      25   // via 220 ohm to GND
 #define PIN_BUZZER   26   // optional
 #define PIN_BUTTON   27   // to GND, internal pull-up, falling edge = pressed
-#define PIN_SCOPE_A  32   // unused: GPIO 32 is not on the header
-#define PIN_SCOPE_B  33   // unused: GPIO 33 is not on the header
+// Logic-analyser timing pins. A: timer tick, toggles every 5 ms.
+// B: one edge per event, at trigger() entry.
+#define PIN_SCOPE_A  18
+#define PIN_SCOPE_B  19
