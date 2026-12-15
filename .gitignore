@@ -6,3 +6,4 @@ sdkconfig.*
 __pycache__/
 *.pyc
 .venv/
+wokwi.vcd

@@ -3,9 +3,7 @@
 //
 // Runs at PRIO_OUTPUT (3): above the host task, so a slow laptop link can
 // never delay the alarm, and below sampling and detection, which must not
-// miss samples. The LED goes on as soon as an event arrives. The
-// event-to-alarm delay is measured between scope pin B (toggled by detection
-// when it decides) and the LED pin.
+// miss samples. The LED goes on as soon as an event arrives.
 //
 // Button: an interrupt on both edges, debounced in the ISR (debounce.h).
 // A press sends CMD_ARM to cmdQ; detection re-arms and acks it.
