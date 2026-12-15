@@ -96,7 +96,7 @@ The message format is described in `docs/protocol.md`.
 
 ## Measured results
 
-- Memory: RAM 22,632 bytes (4.3 %), flash 178,753 bytes (17.0 % of the app partition).
+- Memory: RAM 22,656 bytes (12.5 % of the 180,736 bytes of data RAM), flash 178,881 bytes (17.1 % of the app partition).
 - Normal run: CPU load 2.2 % across both cores. The sampling period stays at 5000 us.
 - Overload test (busy tasks at priority 1 on both cores, CPU load 95.6 %): the sampling period stays within 4998 to 5002 us, the timer-to-task wake delay is at most 17 us, and there are no overruns, dropped samples or I2C errors.
 - Time from the detection task's decision to the LED being set: under 60 us (53 and 57 us max in two runs), measured in software with `esp_timer` (reported in the stats message).
