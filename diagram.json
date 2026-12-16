@@ -25,8 +25,8 @@
     [ "btn:2.r", "esp:GND.1", "black", [] ],
     [ "bz:2", "esp:26", "red", [] ],
     [ "bz:1", "esp:GND.1", "black", [] ],
-    [ "la:D0", "esp:32", "orange", [] ],
-    [ "la:D1", "esp:33", "violet", [] ],
+    [ "la:D0", "esp:18", "orange", [] ],
+    [ "la:D1", "esp:19", "violet", [] ],
     [ "la:D2", "esp:25", "green", [] ],
     [ "la:GND", "esp:GND.2", "black", [] ]
   ],
