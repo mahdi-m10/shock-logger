@@ -101,7 +101,7 @@ The message format is described in `docs/protocol.md`.
 - Overload test (busy tasks at priority 1 on both cores, CPU load 95.6 %): the sampling period stays within 4998 to 5002 us, the timer-to-task wake delay is at most 17 us, and there are no overruns, dropped samples or I2C errors.
 - Time from the detection task's decision to the LED being set: under 60 us (53 and 57 us max in two runs), measured in software with `esp_timer` (reported in the stats message).
 
-All timing is measured in software with the ESP32's own timer (`esp_timer`). We had no oscilloscope or logic analyser.
+The timing was also checked with a logic analyser (IKALOGIC SQ200, 10 MS/s). The sampling tick on GPIO18 toggles every 5.000 ms. From the event marker pin (GPIO19, set when `trigger()` is entered) to the LED turning on took about 0.28 ms in a normal run and 0.25 ms with the overload test on (one capture each). This is longer than the software figure above because the marker is set before the snapshot and window copy.
 
 ## Known limits
 
